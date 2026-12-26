@@ -1,0 +1,39 @@
+{
+  "buyer": {
+    "required_kg": 100,
+    "on_hand_kg": 80,
+    "cap_vnd_per_kg": 55000,
+    "allow_moq_surplus": true
+  },
+  "common": {
+    "material_code": "NVL-FLOUR-A1",
+    "zone": "HCMC-D7",
+    "grade": "A1",
+    "standard": "ISO-22000",
+    "deadline": "11:00",
+    "ttl_seconds": 300
+  },
+  "sellers": [
+    {
+      "seller_id": "A",
+      "unit_price_vnd": 48000,
+      "moq_kg": 20,
+      "eta": "14:00",
+      "available_kg": 100
+    },
+    {
+      "seller_id": "B",
+      "unit_price_vnd": 50000,
+      "moq_kg": 50,
+      "eta": "10:00",
+      "available_kg": 100
+    },
+    {
+      "seller_id": "C",
+      "unit_price_vnd": 54000,
+      "moq_kg": 20,
+      "eta": "10:30",
+      "available_kg": 60
+    }
+  ]
+}

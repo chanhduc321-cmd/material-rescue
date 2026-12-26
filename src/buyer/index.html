@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Material Rescue · Lò bánh mì chị Lan</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #d1d5db;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --ok-bg: #ecfdf5;
+      --ok-fg: #065f46;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --err-bg: #fef2f2;
+      --err-fg: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 1020px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+      line-height: 1.45;
+    }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; }
+    h1 { margin: 4px 0 2px; font-size: 26px; }
+    h2 { margin: 6px 0; font-size: 19px; }
+    h3 { margin: 6px 0; font-size: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-err { background: var(--err-bg); color: var(--err-fg); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .metric-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline; margin: 10px 0 4px; }
+    .metric-main { font-size: 28px; font-weight: 800; }
+    .metric-sub { font-size: 16px; font-weight: 700; color: #b45309; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    button, a.btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.ok { background: #047857; color: #fff; border-color: #047857; }
+    button.danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .seller-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .seller-card.recommended { border: 2px solid #059669; background: #f0fdf4; }
+    .seller-card.approval { border: 2px solid #d97706; background: #fffbeb; }
+    .seller-card.rejected { background: #f8fafc; opacity: 0.88; }
+    .price-big { font-size: 20px; font-weight: 800; }
+    .explain-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 14px; }
+    #consent-card { border: 2px solid #f59e0b; background: #fffbeb; }
+    #hold-approval-card { border: 2px solid #2563eb; background: #eff6ff; }
+    #active-hold-card { border: 2px solid #0284c7; background: #f0f9ff; }
+    #outcome-card.confirmed { border: 2px solid #059669; background: #ecfdf5; }
+    #outcome-card.rolled-back { border: 2px solid #dc2626; background: #fef2f2; }
+    #outcome-card.unknown { border: 2px solid #7c3aed; background: #f5f3ff; }
+    .ttl-box { font-size: 18px; font-weight: 800; color: #0369a1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 7px 6px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 7px; font-size: 12px; max-height: 220px; overflow: auto; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); }
+    .hidden { display: none !important; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    .seller-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 13px; }
+    #btn-find-supply { padding:13px 24px; font-size:16px }
+    #seller-links a { flex:1 1 180px; justify-content:space-between; padding:16px; background:#f5f7f3; color:#154f40 }
+    #seller-links a::after { content:"↗"; font-size:20px }
+    .grid-3 { grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)) }
+    .seller-card { padding:18px; border-radius:14px }
+    .price-big { font-size:24px }
+    .seller-card button { width:100%; justify-content:center }
+    .row a[aria-current] { background:#e1efe6; border-color:#34715c }
+    #offers-section h2 { font-size:21px }
+    #steps {display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;gap:6px;margin:0}
+    #steps li {padding:9px 0;font-size:14px;font-weight:600;color:#59647b;border-bottom:3px solid #dae1ed}
+    #steps span {display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e5eaf4}
+    #steps [aria-current] {color:#1641c4;border-color:#234fe3}
+    #steps [aria-current] span {background:#234fe3;color:white}
+    #steps li.done {border-color:#078063;color:#056b54}
+    .flowbar {display:flex;justify-content:space-between;padding:10px 0;font-size:13px;color:#536079;gap:10px}
+    .notice {color:#163d9c;font-weight:600;margin-bottom:14px}
+    .busy::before {content:"";display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:middle;margin-right:9px;animation:spin .8s linear infinite}
+    @keyframes spin {to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.busy::before{animation:none}}
+    body dialog.card[id] {margin:auto!important;background:white;color:var(--text);width:min(92vw,530px);max-height:90dvh;padding:28px!important;border:none;box-shadow:0 22px 80px #101d4455}
+    dialog::backdrop {background:#10193287;backdrop-filter:blur(4px)}
+    dialog li,#active-hold-details li {padding:6px 0;list-style:none}
+    dialog ul,#active-hold-details ul {padding:0}
+    dialog .row {margin-top:20px}
+    #activity {padding:18px 0;border-bottom:1px solid var(--border)}
+    #events {padding:0;margin:6px 0;max-height:230px;overflow:auto}
+    #events li {display:grid;grid-template-columns:90px 1fr 1fr 2fr;gap:12px;border-top:1px solid var(--border);padding:10px 0;font-size:13px}
+    #events li:first-child {color:#1743bc;font-weight:600}
+    #events:empty {margin:0}
+    @media(max-width:550px){#steps li{font-size:12px}#steps span{display:grid;margin-bottom:4px}#events li{grid-template-columns:64px 44px 1fr 1.6fr;font-size:12px;gap:4px}.actions a.btn{font-size:12px;padding:6px}}
+    .actions[inert] {opacity:.5}
+    body.complete .hero,body:has(#active-hold-card:not(.hidden)) .hero {display:none}
+    body:has(#offers-section:not(.hidden)) .hero {grid-template-columns:1.8fr 1fr;border-radius:12px}
+    body:has(#offers-section:not(.hidden)) .stockpane,body:has(#offers-section:not(.hidden)) .clock {padding:14px 18px;gap:5px}
+    body:has(#offers-section:not(.hidden)) .stockpane b {font-size:32px;margin:0}
+    body:has(#offers-section:not(.hidden)) :is(.stockpane progress,.stockpane .caption,.clockface svg) {display:none}
+    body:has(#offers-section:not(.hidden)) .clockface {width:auto;height:auto;font-size:13px}
+    body:has(#offers-section:not(.hidden)) .clockface strong {font-size:28px}
+    body:has(#offers-section:not(.hidden)) #btn-find-supply {padding:6px;font-size:14px;min-height:38px}
+    @media(max-width:600px){body:has(#offers-section:not(.hidden)) .clock {flex-direction:column}
+      body:has(#offers-section:not(.hidden)) .stockline {flex-wrap:wrap;font-size:12px;gap:4px}}
+  </style>
+</head>
+<body>
+
+  <header class="heading">
+    <div><div class="eyebrow" data-en="Lan’s Bakery · District 7">Lò bánh mì chị Lan · Quận 7</div><h1 id="material-info" data-en="Production run">Ca sản xuất</h1></div>
+    <div class="actions">
+      <a id="link-demo-1" class="btn" href="/?session=demo-1-morning" data-en="1 · Purchase">Phiên 1 · Chốt đơn</a>
+      <a id="link-demo-2" class="btn" href="/?session=demo-2-coa-fail" data-en="2 · COA failure">Phiên 2 · Lỗi COA</a>
+    </div>
+  </header>
+  <section class="card hero">
+    <div class="stockpane">
+      <span class="eyebrow" id="stock-label" data-en="Shortfall">Cần bổ sung</span>
+      <b id="shortage-summary"></b>
+      <span class="caption" id="loaves-summary"></span>
+      <progress id="stock-meter" aria-label="Tồn kho so với nhu cầu"></progress>
+      <div class="stockline" id="stock-caption"></div>
+    </div>
+    <div class="clock">
+      <button id="btn-find-supply" data-agent-check="start" type="button" disabled data-en="Find supply">Tìm nguồn cung</button>
+    </div>
+  </section>
+  <div class="stockline">
+    <div class="muted" role="status" id="buyer-top-status" data-en="Connecting…">Đang kết nối…</div>
+    <span class="badge" id="otari-mode-badge">Otari</span>
+  </div>
+
+  <dialog id="consent-card" class="card hidden" aria-labelledby="consent-title">
+    <span class="badge badge-warn" data-en="OpenTrade · Permission request">OpenTrade · Yêu cầu cấp quyền kết nối</span>
+    <h2 id="consent-title" data-en="Connect to three suppliers?">Kết nối 3 nhà cung cấp?</h2>
+    <p style="margin:0 0 6px;" data-en="Your browser will read each agent manifest and Neuro SAN graph, then send six quote request fields to:">Trình duyệt của Buyer sẽ đọc manifest, graph Neuro SAN và gửi đúng 6 trường RFQ tối thiểu tới:</p>
+    <ul id="consent-peer-list" class="mono" style="font-size:13px;"></ul>
+    <p class="muted" style="margin:8px 0 0;" data-en="Your inventory, price cap and logs stay private.">Tồn kho, giá trần và nhật ký được giữ riêng tại Buyer.</p>
+    <div class="row">
+      <button id="btn-consent-allow" class="primary" type="button" data-en="Allow">Allow · Cho phép</button>
+      <button id="btn-consent-decline" class="danger" type="button" data-en="Decline">Từ chối</button>
+    </div>
+  </dialog>
+
+  <section id="outcome-card" role="status" class="card hidden">
+    <div id="outcome-content"></div>
+  </section>
+
+  <section id="offers-section" class="card hidden">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 style="margin:0;" data-en="Compare quotes">So sánh báo giá</h2>
+      <span id="offers-status-badge" class="badge badge-ok">LOADED</span>
+    </div>
+    <div id="explain-box" class="explain-box hidden"></div>
+    <div id="agent-reply" class="muted hidden" style="margin-top:8px;"></div>
+    <div id="sellers-grid" class="grid-3"></div>
+  </section>
+
+  <dialog id="hold-approval-card" aria-labelledby="hold-approval-title" class="card hidden">
+    <span class="badge" data-en="No purchase yet">Chưa đặt hàng</span>
+    <h2 id="hold-approval-title" data-en="Review reservation">Xác nhận giữ hàng</h2>
+    <div id="hold-approval-details"></div>
+    <div class="row">
+      <button id="btn-approve-hold" class="primary" type="button" data-en="Reserve">Giữ hàng</button>
+      <button id="btn-cancel-hold" type="button" data-en="Cancel">Hủy</button>
+    </div>
+  </dialog>
+
+  <section id="active-hold-card" class="card hidden">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="badge badge-ok" data-en="HOLD · Reserved">HOLD · Đang giữ hàng</span>
+      <span class="ttl-box" id="hold-ttl-countdown">TTL: --s</span>
+    </div>
+    <h2 id="active-hold-title" data-en="Check lot, price, quantity and delivery time.">Duyệt chính xác lô, giá, lượng và giờ giao trước khi chốt</h2>
+    <div id="active-hold-details"></div>
+    <div class="row">
+      <button id="btn-confirm-hold" class="ok" type="button" data-en="Confirm simulated PO">Chốt PO mô phỏng</button>
+      <button id="btn-release-hold" class="danger" type="button" data-en="Release">Nhả hàng</button>
+      <a id="active-hold-seller-link" class="btn" target="_blank" rel="noopener noreferrer" data-en="Check inventory at Seller">Đối chiếu tồn tại Seller</a>
+    </div>
+  </section>
+
+
+
+  <section class="card">
+    <strong data-en="Supplier inventory">Kho nhà cung cấp</strong>
+    <div class="seller-links" id="seller-links"></div>
+  </section>
+
+  <section id="activity"><strong data-en="Activity log (+07:00)">Nhật ký (+07:00)</strong><ol id="events"></ol></section>
+  <details class="card"><summary data-en="Session details">Thông tin phiên</summary>
+  <section class="card">
+    <details><summary data-en="Audit log">Nhật ký thao tác</summary>
+    <div style="overflow:auto"><table>
+      <thead>
+        <tr>
+          <th data-en="Time">Giờ</th>
+          <th>Seller</th>
+          <th>Action</th>
+          <th>Reason</th>
+          <th>Request ID</th>
+          <th data-en="Status">Trạng thái</th>
+          <th data-en="Stock change">Tồn trước → sau</th>
+        </tr>
+      </thead>
+      <tbody id="audit-body">
+        <tr><td colspan="7" class="muted" data-en="No actions yet.">Chưa có thao tác nào.</td></tr>
+      </tbody>
+    </table></div></details>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Runtime Trace (OpenTrade / Neuro SAN)</summary>
+      <pre id="runtime-trace" data-en="No runtime events yet.">Chưa có sự kiện runtime.</pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="caption"><span data-en="Session">Phiên</span> <span id="session-id"></span> · <span id="buyer-origin"></span></div>
+    <details><summary data-en="Purchase rules and assumptions">Quy tắc mua và giả định tính toán</summary>
+    <div class="muted" id="assumption-note" data-en="Estimates use 80 g per loaf and VND 26,000 per USD. Orders use kg and VND.">
+      Giả định minh họa: 80 g bột/ổ, tỷ giá 26.000đ/USD (mỗi số làm tròn riêng). RFQ, xếp hạng, duyệt đơn và PO giữ nguyên kg &amp; VND.
+    </div>
+    <div class="muted" id="buyer-private-note" style="margin-top:4px;"></div>
+    </details>
+
+
+    <details style="margin-top:12px;">
+      <summary data-en="Test controls">Thiết lập kiểm thử</summary>
+      <div class="row" style="margin-top:10px;">
+        <label><input type="checkbox" id="chk-enough-stock" /> <span data-en="Simulate full stock (100 kg)">Giả lập đủ tồn 100 kg (AC03)</span></label>
+        <label><input type="checkbox" id="chk-allow-surplus" checked /> <span data-en="Allow surplus with approval">Cho phép mua dư MOQ (AC04)</span></label>
+        <label><input type="checkbox" id="chk-disable-otari" /> <span data-en="Use fallback without Otari">Tắt model Otari / ép FALLBACK (AC10)</span></label>
+        <label><input type="checkbox" id="chk-simulate-mismatch" /> <span data-en="Simulate a data mismatch">Giả lập Otari DATA_MISMATCH (AC10)</span></label>
+        <button id="btn-arm-drop-confirm" type="button" data-en="Drop next confirmation response at C">Cài rớt phản hồi Confirm tại C (AC09)</button>
+      </div>
+      <div class="muted" id="test-tool-note" style="margin-top:6px;"></div>
+    </details>
+  </section>
+
+
+  </details>
+  <script type="module" src="/js/buyer/client.js"></script>
+</body>
+</html>

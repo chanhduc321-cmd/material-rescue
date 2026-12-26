@@ -1,0 +1,23 @@
+{
+  "name": "material-rescue",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.buyer.json --noEmit",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:buyer": "tsc -p tsconfig.buyer.json",
+    "split-fixtures": "node dist/server/build/split-fixtures.js",
+    "build": "npm run build:server && npm run build:buyer && npm run split-fixtures",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test dist/test/tests/*.test.js",
+    "start:buyer": "node dist/server/buyer/server.js",
+    "start:seller-a": "node dist/server/seller/server.js --seller A --port 4001",
+    "start:seller-b": "node dist/server/seller/server.js --seller B --port 4002",
+    "start:seller-c": "node dist/server/seller/server.js --seller C --port 4003"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

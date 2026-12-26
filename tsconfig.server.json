@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist/server",
+    "types": ["node"]
+  },
+  "include": [
+    "src/shared/**/*.ts",
+    "src/server/**/*.ts",
+    "src/build/**/*.ts",
+    "src/buyer/server.ts",
+    "src/seller/server.ts",
+    "src/seller/store.ts"
+  ]
+}

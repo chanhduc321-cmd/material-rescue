@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/test",
+    "types": ["node"]
+  },
+  "include": [
+    "src/shared/**/*.ts",
+    "src/server/**/*.ts",
+    "src/buyer/otari-agent.ts",
+    "src/buyer/rules.ts",
+    "src/buyer/server.ts",
+    "src/buyer/session-state.ts",
+    "src/seller/store.ts",
+    "src/seller/server.ts",
+    "tests/**/*.ts"
+  ]
+}

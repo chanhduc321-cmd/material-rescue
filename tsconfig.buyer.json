@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "rootDir": "src",
+    "outDir": "dist/buyer/public/js",
+    "types": []
+  },
+  "include": [
+    "src/shared/**/*.ts",
+    "src/buyer/client.ts",
+    "src/buyer/flow.ts",
+    "src/buyer/otari-agent.ts",
+    "src/buyer/rules.ts",
+    "src/buyer/runtime-types.ts",
+    "src/buyer/session-state.ts",
+    "src/buyer/site-actions.ts",
+    "src/seller/site-actions.ts"
+  ]
+}
