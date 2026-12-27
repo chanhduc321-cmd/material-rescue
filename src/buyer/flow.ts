@@ -1,6 +1,6 @@
 export type Lang = "vi" | "en";
 
-let currentLang: Lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "vi";
+let currentLang: Lang = new URLSearchParams(location.search).get("lang") === "vi" ? "vi" : "en";
 let currentSession = "";
 let currentStep = 1;
 let currentNoticeVi = "";

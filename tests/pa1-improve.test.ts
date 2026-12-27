@@ -164,10 +164,12 @@ test("F03: live stock drop blocks hold, PO stays immutable, offline returns 503,
     assert.equal(afterSnap.holds[0]?.unit_price_vnd, 54000);
     assert.equal(afterSnap.holds[0]?.state, "CONFIRMED");
 
-    // 5. Seller HTML page includes F03 controls, valid inline JS, and no hold_token.
+    // 5. Seller HTML page includes F03 controls (EN default + VI option), valid inline JS, and no hold_token.
     const html = await (await fetch(`${baseUrl}/?session=f03-po`)).text();
-    assert.equal(html.includes("Mô phỏng biến cố"), true);
+    assert.equal(html.includes("Simulate disruption"), true);
     assert.equal(html.includes(hPo.hold_token), false);
+    const htmlVi = await (await fetch(`${baseUrl}/?session=f03-po&lang=vi`)).text();
+    assert.equal(htmlVi.includes("Mô phỏng biến cố"), true);
     const scriptMatch = /<script>([\s\S]*?)<\/script>/i.exec(html);
     assert.ok(scriptMatch && scriptMatch[1]);
     new vm.Script(scriptMatch[1]);

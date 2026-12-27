@@ -412,7 +412,7 @@ export function createSellerServer(
       const activity = store.getActivity(sessionId);
       const version = createHash("sha256").update(JSON.stringify([snapshot,activity])).digest("hex");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control":"no-store", "X-View-Version":version });
-      res.end(req.method === "HEAD" ? undefined : renderStatusPage(snapshot, graphPath, url.searchParams.get("lang") === "en", activity, version));
+      res.end(req.method === "HEAD" ? undefined : renderStatusPage(snapshot, graphPath, url.searchParams.get("lang") !== "vi", activity, version));
       return;
     }
 
