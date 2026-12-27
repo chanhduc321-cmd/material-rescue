@@ -762,6 +762,9 @@ async function boot(): Promise<void> {
             `Validation failed (${lastBlockedCode ?? "DATA_MISMATCH"}). All reservations are blocked.`,
           ),
         ];
+      } else if (phase === "ROLLED_BACK" && rolledBackOutcome && !rolledBackOutcome.isManualRelease) {
+        // Outcome card immediately above already renders the rollback & alternative summary.
+        lines = [];
       } else {
         lines = buildDecisionExplanation(lastOffers, {
           allowMoqSurplus: getActiveBuyer().allow_moq_surplus,

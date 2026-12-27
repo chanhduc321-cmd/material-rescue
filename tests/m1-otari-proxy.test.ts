@@ -5,6 +5,49 @@ import { OtariProxy } from "../src/server/otari-proxy.js";
 
 const FAKE_SECRET = "otk_test";
 
+test("Otari rejects invalid limits before serving traffic", () => {
+  for (const maxGlobal of [NaN, Infinity, -1, 1.5]) {
+    assert.throws(() => new OtariProxy({ apiKey: FAKE_SECRET, limits: { maxGlobal } }), /Invalid Otari limit/);
+  }
+});
+
+test("Otari shares a rolling minute across sessions and retains the process cap", async () => {
+  let now = 0;
+  let calls = 0;
+  const proxy = new OtariProxy({
+    apiKey: FAKE_SECRET,
+    limits: { maxPerMinute: 2, maxGlobal: 3, maxPerIp: 10, maxPerSession: 10 },
+    now: () => now,
+    fetchImpl: async () => {
+      calls++;
+      return new Response("{}", { status: 502 });
+    },
+  });
+  const srv = await startProxyServer(proxy);
+  const post = (session: string) => fetch(`${srv.url}/api/llm/v1/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Session-Id": session },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Material NVL-FLOUR-A1" }] }),
+  });
+  try {
+    const burst = await Promise.all(["a", "b", "c"].map(post));
+    assert.deepEqual(burst.map(r => r.status).sort(), [429, 502, 502]);
+    assert.equal(calls, 2);
+    now = 59_999;
+    const blocked = await post("d");
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get("retry-after"), "1");
+    assert.equal(calls, 2);
+    now = 60_000;
+    assert.equal((await post("e")).status, 502);
+    now = 120_000;
+    assert.equal((await post("f")).status, 429);
+    assert.equal(calls, 3);
+  } finally {
+    await srv.close();
+  }
+});
+
 function startProxyServer(proxy: OtariProxy): Promise<{ url: string; close: () => Promise<void> }> {
   const server = createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/api/llm/status") {

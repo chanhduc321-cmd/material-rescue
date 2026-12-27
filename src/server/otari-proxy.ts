@@ -33,12 +33,14 @@ const FORBIDDEN_MARKERS = [
 ];
 
 export interface OtariProxyLimits {
+  maxPerMinute: number;
   maxPerSession: number;
   maxPerIp: number;
   maxGlobal: number;
 }
 
 export interface OtariProxyOptions {
+  now?: () => number;
   apiKey?: string;
   baseUrl?: string;
   allowedModel?: string;
@@ -106,6 +108,8 @@ export class OtariProxy {
   private readonly sessionCounts = new Map<string, number>();
   private readonly ipCounts = new Map<string, number>();
   private globalCount = 0;
+  private readonly now: () => number;
+  private readonly recentCalls: number[] = [];
 
   constructor(options: OtariProxyOptions = {}) {
     this.apiKey = (options.apiKey ?? loadDotEnvKey("OTARI_API_KEY")).trim();
@@ -119,10 +123,17 @@ export class OtariProxy {
     }
     this.allowedModel = (options.allowedModel ?? process.env.OTARI_MODEL ?? DEFAULT_MODEL).trim();
     this.limits = {
+      maxPerMinute: options.limits?.maxPerMinute ?? Number(process.env.OTARI_MAX_PER_MINUTE ?? 12),
       maxPerSession: options.limits?.maxPerSession ?? Number(process.env.OTARI_MAX_PER_SESSION ?? 20),
       maxPerIp: options.limits?.maxPerIp ?? Number(process.env.OTARI_MAX_PER_IP ?? 60),
       maxGlobal: options.limits?.maxGlobal ?? Number(process.env.OTARI_MAX_GLOBAL ?? 120),
     };
+    for (const [name, limit] of Object.entries(this.limits)) {
+      if (!Number.isSafeInteger(limit) || limit < 0) {
+        throw new Error(`Invalid Otari limit ${name}: expected a non-negative integer`);
+      }
+    }
+    this.now = options.now ?? Date.now;
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
@@ -269,6 +280,19 @@ export class OtariProxy {
       return;
     }
 
+    // Reserve before awaiting upstream. Failed calls may still cost credits.
+    const now = this.now();
+    while (this.recentCalls[0] !== undefined && this.recentCalls[0] <= now - 60_000) {
+      this.recentCalls.shift();
+    }
+    if (this.recentCalls.length >= this.limits.maxPerMinute) {
+      if (this.recentCalls[0] !== undefined) {
+        res.setHeader("Retry-After", Math.ceil((this.recentCalls[0] + 60_000 - now) / 1000));
+      }
+      sendPlainError(res, 429, "Otari minute limit reached. Use fallback mode.");
+      return;
+    }
+    this.recentCalls.push(now);
     this.globalCount += 1;
     this.sessionCounts.set(sessionId, sessUsed + 1);
     this.ipCounts.set(clientIp, ipUsed + 1);

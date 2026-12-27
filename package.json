@@ -11,6 +11,7 @@
     "build": "npm run build:server && npm run build:buyer && npm run split-fixtures",
     "build:test": "tsc -p tsconfig.test.json",
     "test": "npm run build && npm run build:test && node --test dist/test/tests/*.test.js",
+    "start": "node dist/server/server/start.js",
     "start:buyer": "node dist/server/buyer/server.js",
     "start:seller-a": "node dist/server/seller/server.js --seller A --port 4001",
     "start:seller-b": "node dist/server/seller/server.js --seller B --port 4002",

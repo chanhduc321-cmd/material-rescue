@@ -17,6 +17,7 @@ export interface BuyerServerOptions {
   sellerAOrigin: string;
   sellerBOrigin: string;
   sellerCOrigin: string;
+  publicOrigin?: string;
   otariProxy?: OtariProxy;
 }
 
@@ -24,8 +25,11 @@ export function createBuyerServer(
   buyerData: BuyerRoleData,
   options: BuyerServerOptions,
 ): { server: Server; origin: string; networkName: string; otariProxy: OtariProxy } {
-  const { host, port, sellerAOrigin, sellerBOrigin, sellerCOrigin } = options;
-  const origin = `http://${host}:${port}`;
+  const { host, port } = options;
+  const sellerAOrigin = options.sellerAOrigin.trim().replace(/\/+$/, "");
+  const sellerBOrigin = options.sellerBOrigin.trim().replace(/\/+$/, "");
+  const sellerCOrigin = options.sellerCOrigin.trim().replace(/\/+$/, "");
+  const origin = (options.publicOrigin?.trim() || `http://${host}:${port}`).replace(/\/+$/, "");
   const otariProxy = options.otariProxy ?? new OtariProxy();
 
   const root = process.cwd();
@@ -238,21 +242,27 @@ const isMainModule =
   resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 
 if (isMainModule) {
-  const port = Number(process.env.BUYER_PORT ?? 3000);
-  const host = process.env.HOST ?? "127.0.0.1";
+  const port = Number(process.env.PORT ?? process.env.BUYER_PORT ?? 3000);
+  const host = process.env.HOST ?? (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
   const buyerDataPath = resolve(process.cwd(), "dist", "data", "buyer.json");
   if (!existsSync(buyerDataPath)) {
     throw new Error("Missing dist/data/buyer.json. Run `npm run build` first.");
   }
   const buyerData = JSON.parse(readFileSync(buyerDataPath, "utf8")) as BuyerRoleData;
+  const railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  const publicOrigin =
+    process.env.PUBLIC_ORIGIN ??
+    process.env.BUYER_PUBLIC_ORIGIN ??
+    (railwayDomain ? `https://${railwayDomain}` : undefined);
   const { server, origin, networkName } = createBuyerServer(buyerData, {
     host,
     port,
+    publicOrigin,
     sellerAOrigin: process.env.SELLER_A_ORIGIN ?? "http://127.0.0.1:4001",
     sellerBOrigin: process.env.SELLER_B_ORIGIN ?? "http://127.0.0.1:4002",
     sellerCOrigin: process.env.SELLER_C_ORIGIN ?? "http://127.0.0.1:4003",
   });
   server.listen(port, host, () => {
-    console.log(`Buyer origin listening at ${origin} (network: ${networkName})`);
+    console.log(`Buyer origin listening on http://${host}:${port} (public: ${origin}, network: ${networkName})`);
   });
 }

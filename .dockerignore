@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+node_modules
+dist
+artifacts
+docs
+pitch
+tests
+*.mp4
+*.mov
+*.webm
+*.log

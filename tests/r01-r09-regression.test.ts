@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createServer, type Server } from "node:http";
 import { createSellerServer } from "../src/seller/server.js";
+import { createBuyerServer } from "../src/buyer/server.js";
 import { OtariProxy } from "../src/server/otari-proxy.js";
 import {
   executeQuoteDiscovery,
@@ -843,5 +844,52 @@ test("R09: lost Release response restores Seller (40->60 kg), reconciles ROLLED_
     }
   } finally {
     await closeServer(sC.server);
+  }
+});
+
+test("Deploy readiness: PUBLIC_ORIGIN publishes clean HTTPS URLs in Buyer and Seller manifests", async () => {
+  const buyerData = loadRoleJson<BuyerRoleData>("buyer.json");
+  const sellerCData = loadRoleJson<SellerRoleData>("seller-C.json");
+
+  const sC = createSellerServer(
+    sellerCData,
+    "127.0.0.1",
+    0,
+    undefined,
+    "https://seller-c.example.test///",
+  );
+  const buyerSrv = createBuyerServer(buyerData, {
+    host: "127.0.0.1",
+    port: 0,
+    publicOrigin: "https://buyer.example.test/",
+    sellerAOrigin: "https://seller-a.example.test/",
+    sellerBOrigin: "https://seller-b.example.test/",
+    sellerCOrigin: "https://seller-c.example.test/",
+    otariProxy: new OtariProxy({ apiKey: "otk_test_fake" }),
+  });
+
+  const [pC, pBuyer] = await Promise.all([
+    listenEphemeral(sC.server),
+    listenEphemeral(buyerSrv.server),
+  ]);
+
+  try {
+    const sellerManifest = (await (
+      await fetch(`http://127.0.0.1:${pC}/agent-manifest.json`)
+    ).json()) as { agent_facts?: { origin?: string } };
+    assert.equal(sellerManifest.agent_facts?.origin, "https://seller-c.example.test");
+
+    const buyerManifest = (await (
+      await fetch(`http://127.0.0.1:${pBuyer}/agent-manifest.json`)
+    ).json()) as { llm_router: { base_url: string; publisher_funded?: boolean }; allowed_peers: string[] };
+    assert.equal(buyerManifest.llm_router.base_url, "https://buyer.example.test/api/llm/v1");
+    assert.equal(buyerManifest.llm_router.publisher_funded, true);
+    assert.deepEqual(buyerManifest.allowed_peers, [
+      "https://seller-a.example.test",
+      "https://seller-b.example.test",
+      "https://seller-c.example.test",
+    ]);
+  } finally {
+    await Promise.all([closeServer(sC.server), closeServer(buyerSrv.server)]);
   }
 });

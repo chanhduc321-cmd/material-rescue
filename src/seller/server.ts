@@ -235,8 +235,9 @@ export function createSellerServer(
   host: string,
   port: number,
   clock?: () => number,
+  publicOrigin?: string,
 ): { server: Server; store: SellerStore; origin: string; networkName: string } {
-  const origin = `http://${host}:${port}`;
+  const origin = (publicOrigin?.trim() || `http://${host}:${port}`).replace(/\/+$/, "");
   const store = new SellerStore(sellerConfig, origin, clock);
 
   const root = process.cwd();
@@ -568,15 +569,28 @@ if (isMainModule) {
   const cliPort = parseCliArg("--port");
   const sellerId = (cliSeller ?? process.env.SELLER_ID ?? "C").toUpperCase();
   const defaultPort = sellerId === "A" ? 4001 : sellerId === "B" ? 4002 : 4003;
-  const port = Number(cliPort ?? process.env.SELLER_PORT ?? defaultPort);
-  const host = process.env.HOST ?? "127.0.0.1";
+  const port = Number(cliPort ?? process.env.PORT ?? process.env.SELLER_PORT ?? defaultPort);
+  const host = process.env.HOST ?? (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
+  const railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  const publicOrigin =
+    process.env.PUBLIC_ORIGIN ??
+    process.env.SELLER_PUBLIC_ORIGIN ??
+    (railwayDomain ? `https://${railwayDomain}` : undefined);
   const sellerDataPath = resolve(process.cwd(), "dist", "data", `seller-${sellerId}.json`);
   if (!existsSync(sellerDataPath)) {
     throw new Error(`Missing dist/data/seller-${sellerId}.json. Run \`npm run build\` first.`);
   }
   const sellerConfig = JSON.parse(readFileSync(sellerDataPath, "utf8")) as SellerRoleData;
-  const { server, origin, networkName } = createSellerServer(sellerConfig, host, port);
+  const { server, origin, networkName } = createSellerServer(
+    sellerConfig,
+    host,
+    port,
+    undefined,
+    publicOrigin,
+  );
   server.listen(port, host, () => {
-    console.log(`Seller ${sellerId} origin listening at ${origin} (network: ${networkName})`);
+    console.log(
+      `Seller ${sellerId} origin listening on http://${host}:${port} (public: ${origin}, network: ${networkName})`,
+    );
   });
 }
